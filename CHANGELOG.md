@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.9.1
+
+- build(deps): bump github.com/KimMachineGun/automemlimit
+- build(deps): bump the steadybit group with 2 updates
+- chore: remove invalid artifacthub.io/images annotation
+- ci: CLA check with a GitHub App token (#255)
+- ci: restart test environments without the deployer token (#258)
+- ci: stop passing unused secrets to the shared workflow (#257)
+
 ## v1.9.0
 
 - build(deps): bump the steadybit group with 2 updates
