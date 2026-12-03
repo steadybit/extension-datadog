@@ -75,7 +75,7 @@ func TestIterateThroughMonitorsResponses(t *testing.T) {
 	mockedApi.AssertNumberOfCalls(t, "ListMonitors", 3)
 }
 
-func TestErrorResponseReturnsIntermediateResult(t *testing.T) {
+func TestErrorOnLaterPageReturnsError(t *testing.T) {
 	// Given
 	mockedApi := new(datadogClientMock)
 	page1 := []datadogV1.Monitor{
@@ -94,12 +94,11 @@ func TestErrorResponseReturnsIntermediateResult(t *testing.T) {
 
 	// When
 	monitors, err := getAllMonitors(context.Background(), mockedApi, "https://app.datadoghq.eu")
-	require.NoError(t, err)
 
-	// Then
-	require.Len(t, monitors, 1)
-	require.Equal(t, "42", monitors[0].Id)
-	require.Equal(t, []string{"tagA", "tagB"}, monitors[0].Attributes["datadog.monitor.tags"])
+	// Then: a truncated list is an error, not a smaller result
+	require.ErrorContains(t, err, "page 1")
+	require.ErrorContains(t, err, "Intentional Test error")
+	require.Nil(t, monitors)
 	mockedApi.AssertNumberOfCalls(t, "ListMonitors", 2)
 }
 

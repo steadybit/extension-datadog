@@ -108,8 +108,9 @@ type ListMonitorsApi interface {
 	ListMonitors(ctx context.Context, params datadogV1.ListMonitorsOptionalParameters) ([]datadogV1.Monitor, *http.Response, error)
 }
 
-// getAllMonitors returns an error if no page could be retrieved at all; if a later page fails, the
-// monitors of the pages retrieved so far are kept.
+// getAllMonitors returns an error if any page fails: the pages are one list, and a truncated list would be
+// published as complete, deleting the missing monitors at once. A failed discovery instead keeps the last
+// targets in the agent for its retention period, and discovery-kit logs the failure without repeating it.
 func getAllMonitors(ctx context.Context, api ListMonitorsApi, siteUrl string) ([]discovery_kit_api.Target, error) {
 	result := make([]discovery_kit_api.Target, 0, 500)
 
@@ -122,26 +123,11 @@ func getAllMonitors(ctx context.Context, api ListMonitorsApi, siteUrl string) ([
 		log.Debug().Int64("page", *parameters.Page).Msg("Fetch monitors from Datadog")
 		monitors, r, err := api.ListMonitors(ctx, *parameters)
 		if err != nil {
-			log.Err(err).Msgf("Failed to retrieve monitors from Datadog for page %d and page size %d. Full response: %v",
-				*parameters.Page,
-				*parameters.PageSize,
-				r)
-			if *parameters.Page == 0 {
-				return nil, fmt.Errorf("failed to retrieve monitors from Datadog: %w%s", err, errorBody(err))
-			}
-			return result, nil
+			return nil, fmt.Errorf("failed to retrieve monitors from Datadog (page %d): %w%s", *parameters.Page, err, errorBody(err))
 		}
 
 		if r.StatusCode != 200 {
-			log.Error().Msgf("Datadog API responded with unexpected status code %d while retrieving monitors for page %d and page size %d. Full response: %v",
-				r.StatusCode,
-				*parameters.Page,
-				*parameters.PageSize,
-				r)
-			if *parameters.Page == 0 {
-				return nil, fmt.Errorf("datadog API responded with unexpected status code %d while retrieving monitors", r.StatusCode)
-			}
-			return result, nil
+			return nil, fmt.Errorf("datadog API responded with unexpected status code %d while retrieving monitors (page %d)", r.StatusCode, *parameters.Page)
 		}
 
 		if len(monitors) == 0 {
