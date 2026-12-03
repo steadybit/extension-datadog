@@ -146,10 +146,18 @@ func getAllMonitors(ctx context.Context, api ListMonitorsApi, siteUrl string) ([
 }
 
 // errorBody returns the (trimmed) response body of a Datadog API error, if there is one.
+// maxErrorBody caps the response body in an error: a decode failure carries the whole page of monitors, and a
+// proxy in front of the API may answer with a full HTML page.
+const maxErrorBody = 1024
+
 func errorBody(err error) string {
 	var apiErr datadog.GenericOpenAPIError
 	if errors.As(err, &apiErr) && len(apiErr.Body()) > 0 {
-		return ": " + strings.TrimSpace(string(apiErr.Body()))
+		body := strings.TrimSpace(string(apiErr.Body()))
+		if len(body) > maxErrorBody {
+			body = body[:maxErrorBody] + "…(truncated)"
+		}
+		return ": " + body
 	}
 	return ""
 }
