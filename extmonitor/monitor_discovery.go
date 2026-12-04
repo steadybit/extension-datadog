@@ -5,11 +5,14 @@ package extmonitor
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV1"
 	"github.com/rs/zerolog/log"
 	"github.com/steadybit/discovery-kit/go/discovery_kit_api"
@@ -98,14 +101,17 @@ func (d *monitorDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDes
 }
 
 func (d *monitorDiscovery) DiscoverTargets(ctx context.Context) ([]discovery_kit_api.Target, error) {
-	return getAllMonitors(ctx, &config.Config, config.Config.SiteUrl), nil
+	return getAllMonitors(ctx, &config.Config, config.Config.SiteUrl)
 }
 
 type ListMonitorsApi interface {
 	ListMonitors(ctx context.Context, params datadogV1.ListMonitorsOptionalParameters) ([]datadogV1.Monitor, *http.Response, error)
 }
 
-func getAllMonitors(ctx context.Context, api ListMonitorsApi, siteUrl string) []discovery_kit_api.Target {
+// getAllMonitors returns an error if any page fails: the pages are one list, and a truncated list would be
+// published as complete, deleting the missing monitors at once. A failed discovery instead keeps the last
+// targets in the agent for its retention period, and discovery-kit logs the failure without repeating it.
+func getAllMonitors(ctx context.Context, api ListMonitorsApi, siteUrl string) ([]discovery_kit_api.Target, error) {
 	result := make([]discovery_kit_api.Target, 0, 500)
 
 	parameters := datadogV1.NewListMonitorsOptionalParameters()
@@ -117,20 +123,11 @@ func getAllMonitors(ctx context.Context, api ListMonitorsApi, siteUrl string) []
 		log.Debug().Int64("page", *parameters.Page).Msg("Fetch monitors from Datadog")
 		monitors, r, err := api.ListMonitors(ctx, *parameters)
 		if err != nil {
-			log.Err(err).Msgf("Failed to retrieve monitors from Datadog for page %d and page size %d. Full response: %v",
-				*parameters.Page,
-				*parameters.PageSize,
-				r)
-			return result
+			return nil, fmt.Errorf("failed to retrieve monitors from Datadog (page %d): %w%s", *parameters.Page, err, errorBody(err))
 		}
 
 		if r.StatusCode != 200 {
-			log.Error().Msgf("Datadog API responded with unexpected status code %d while retrieving monitors for page %d and page size %d. Full response: %v",
-				r.StatusCode,
-				*parameters.Page,
-				*parameters.PageSize,
-				r)
-			return result
+			return nil, fmt.Errorf("datadog API responded with unexpected status code %d while retrieving monitors (page %d)", r.StatusCode, *parameters.Page)
 		}
 
 		if len(monitors) == 0 {
@@ -145,7 +142,24 @@ func getAllMonitors(ctx context.Context, api ListMonitorsApi, siteUrl string) []
 		parameters.Page = new(*parameters.Page + 1)
 	}
 	log.Debug().Msgf("Discovery took %s, returning %d monitors.", time.Since(start), len(result))
-	return discovery_kit_commons.ApplyAttributeExcludes(result, config.Config.DiscoveryAttributesExcludesMonitor)
+	return discovery_kit_commons.ApplyAttributeExcludes(result, config.Config.DiscoveryAttributesExcludesMonitor), nil
+}
+
+// errorBody returns the (trimmed) response body of a Datadog API error, if there is one.
+// maxErrorBody caps the response body in an error: a decode failure carries the whole page of monitors, and a
+// proxy in front of the API may answer with a full HTML page.
+const maxErrorBody = 1024
+
+func errorBody(err error) string {
+	var apiErr datadog.GenericOpenAPIError
+	if errors.As(err, &apiErr) && len(apiErr.Body()) > 0 {
+		body := strings.TrimSpace(string(apiErr.Body()))
+		if len(body) > maxErrorBody {
+			body = body[:maxErrorBody] + "…(truncated)"
+		}
+		return ": " + body
+	}
+	return ""
 }
 
 func toTarget(monitor datadogV1.Monitor, siteUrl string) discovery_kit_api.Target {
