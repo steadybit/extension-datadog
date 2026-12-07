@@ -58,7 +58,8 @@ func TestIterateThroughMonitorsResponses(t *testing.T) {
 	mockedApi.On("ListMonitors", mock.Anything, getPageMatcher(2)).Return(page3, &okResponse, nil)
 
 	// When
-	monitors := getAllMonitors(context.Background(), mockedApi, "https://app.datadoghq.eu")
+	monitors, err := getAllMonitors(context.Background(), mockedApi, "https://app.datadoghq.eu")
+	require.NoError(t, err)
 
 	// Then
 	require.Len(t, monitors, 2)
@@ -74,7 +75,7 @@ func TestIterateThroughMonitorsResponses(t *testing.T) {
 	mockedApi.AssertNumberOfCalls(t, "ListMonitors", 3)
 }
 
-func TestErrorResponseReturnsIntermediateResult(t *testing.T) {
+func TestErrorOnLaterPageReturnsError(t *testing.T) {
 	// Given
 	mockedApi := new(datadogClientMock)
 	page1 := []datadogV1.Monitor{
@@ -92,13 +93,30 @@ func TestErrorResponseReturnsIntermediateResult(t *testing.T) {
 	mockedApi.On("ListMonitors", mock.Anything, getPageMatcher(1)).Return([]datadogV1.Monitor{}, &okResponse, fmt.Errorf("Intentional Test error"))
 
 	// When
-	monitors := getAllMonitors(context.Background(), mockedApi, "https://app.datadoghq.eu")
+	monitors, err := getAllMonitors(context.Background(), mockedApi, "https://app.datadoghq.eu")
+
+	// Then: a truncated list is an error, not a smaller result
+	require.ErrorContains(t, err, "page 1")
+	require.ErrorContains(t, err, "Intentional Test error")
+	require.Nil(t, monitors)
+	mockedApi.AssertNumberOfCalls(t, "ListMonitors", 2)
+}
+
+func TestErrorOnFirstPageReturnsError(t *testing.T) {
+	// Given
+	mockedApi := new(datadogClientMock)
+	forbidden := http.Response{
+		StatusCode: 403,
+	}
+	mockedApi.On("ListMonitors", mock.Anything, getPageMatcher(0)).Return([]datadogV1.Monitor{}, &forbidden, fmt.Errorf("403 Forbidden"))
+
+	// When
+	monitors, err := getAllMonitors(context.Background(), mockedApi, "https://app.datadoghq.eu")
 
 	// Then
-	require.Len(t, monitors, 1)
-	require.Equal(t, "42", monitors[0].Id)
-	require.Equal(t, []string{"tagA", "tagB"}, monitors[0].Attributes["datadog.monitor.tags"])
-	mockedApi.AssertNumberOfCalls(t, "ListMonitors", 2)
+	require.ErrorContains(t, err, "403 Forbidden")
+	require.Nil(t, monitors)
+	mockedApi.AssertNumberOfCalls(t, "ListMonitors", 1)
 }
 
 func TestExlcudeAttributes(t *testing.T) {
@@ -121,7 +139,8 @@ func TestExlcudeAttributes(t *testing.T) {
 	mockedApi.On("ListMonitors", mock.Anything, getPageMatcher(1)).Return(page2, &okResponse, nil)
 
 	// When
-	monitors := getAllMonitors(context.Background(), mockedApi, "https://app.datadoghq.eu")
+	monitors, err := getAllMonitors(context.Background(), mockedApi, "https://app.datadoghq.eu")
+	require.NoError(t, err)
 
 	// Then
 	require.Len(t, monitors, 1)
