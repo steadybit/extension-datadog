@@ -1,7 +1,15 @@
 # Changelog
 
-## Unreleased
+## v1.9.2
 
+- chore(deps): bump extension-kit to v1.13.1 and discovery-kit SDK to v1.5.1
+- chore(deps): update action_kit_sdk to v1.4.3 and discovery_kit_sdk to v1.5.2
+- chore(deps): update discovery_kit_sdk to v1.5.3
+- chore(deps): update discovery_kit_sdk to v1.6.0
+- chore: cap the response body in monitor discovery errors
+- chore: fail the monitor discovery when any page fails
+- chore: fail the monitor discovery when no page can be retrieved
+- chore: stop passing the unused token to ghcr-cleanup (#262)
 - fix: monitor discovery reports an error when a page can't be read, instead of an incomplete list
 
 ## v1.9.1
