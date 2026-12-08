@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- fix: monitor discovery reports an error when a page can't be read, instead of an incomplete list
+
 ## v1.9.1
 
 - build(deps): bump github.com/KimMachineGun/automemlimit
