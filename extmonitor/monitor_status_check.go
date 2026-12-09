@@ -214,7 +214,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 		Widgets: new([]action_kit_api.Widget{
 			action_kit_api.StateOverTimeWidget{
 				Type:  action_kit_api.ComSteadybitWidgetStateOverTime,
-				Title: "Datadog Monitor Status",
+				Title: "Datadog monitor status",
 				Identity: action_kit_api.StateOverTimeWidgetIdentityConfig{
 					From: "datadog.monitor.id",
 				},
@@ -246,7 +246,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 func (m *MonitorStatusCheckAction) Prepare(_ context.Context, state *MonitorStatusCheckState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	monitorId := request.Target.Attributes["datadog.monitor.id"]
 	if len(monitorId) == 0 {
-		return nil, extension_kit.ToError("Target is missing the 'datadog.monitor.id' tag.", nil)
+		return nil, extension_kit.ToError("Target is missing the 'datadog.monitor.id' tag", nil)
 	}
 
 	duration := request.Config["duration"].(float64)
@@ -278,12 +278,12 @@ func (m *MonitorStatusCheckAction) Prepare(_ context.Context, state *MonitorStat
 	}
 	isMultiAlert := extutil.ToBool(extutil.MustHaveValue(request.Target.Attributes, "datadog.monitor.multi-alert")[0])
 	if len(state.MultiAlertFilter) > 0 && !isMultiAlert {
-		return nil, extension_kit.ToError("Multi Alert Filter can only be used for monitors having a multi alert.", nil)
+		return nil, extension_kit.ToError("Multi alert filter can only be used for monitors having a multi alert", nil)
 	}
 
 	parsedMonitorId, err := strconv.ParseInt(monitorId[0], 10, 64)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to parse monitor ID '%s' as int64.", monitorId[0]), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to parse monitor ID '%s' as int64", monitorId[0]), nil)
 	}
 
 	state.MonitorId = parsedMonitorId
@@ -334,7 +334,7 @@ func monitorStatusCheckStatus(ctx context.Context, state *MonitorStatusCheckStat
 			backoff := getMonitorRetryBackoff * time.Duration(1<<(attempt-1))
 			select {
 			case <-ctx.Done():
-				return nil, extension_kit.ToError(fmt.Sprintf("Failed to retrieve monitor %d from Datadog: gave up after %d of %d attempts.", state.MonitorId, attempt, getMonitorAttempts), ctx.Err())
+				return nil, extension_kit.ToError(fmt.Sprintf("Failed to retrieve monitor %d from Datadog: gave up after %d of %d attempts", state.MonitorId, attempt, getMonitorAttempts), ctx.Err())
 			case <-time.After(backoff):
 			}
 		}
@@ -349,7 +349,7 @@ func monitorStatusCheckStatus(ctx context.Context, state *MonitorStatusCheckStat
 		log.Debug().Err(err).Int("attempt", attempt+1).Int64("monitorId", state.MonitorId).Msg("Failed to retrieve monitor from Datadog")
 	}
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to retrieve monitor %d from Datadog after %d attempts. Full response: %v", state.MonitorId, getMonitorAttempts, resp), err)
+		return nil, extension_kit.ExtensionError{Title: fmt.Sprintf("Failed to retrieve monitor %d from Datadog after %d attempts", state.MonitorId, getMonitorAttempts), Detail: new(fmt.Sprintf("%v. Full response: %v", err, resp))}
 	}
 
 	completed := now.After(state.End)
@@ -375,7 +375,7 @@ func monitorStatusCheckStatus(ctx context.Context, state *MonitorStatusCheckStat
 				if state.FailEarly {
 					// Fail as soon as a deviating status is observed (present tense - it is deviating now).
 					checkError = new(action_kit_api.ActionKitError{
-						Title: fmt.Sprintf("Monitor '%s' (id %d, tags: %s) has status '%s' whereas '%s' is expected.",
+						Title: fmt.Sprintf("Monitor '%s' (ID %d, tags: %s) has status '%s' whereas '%s' is expected",
 							*monitor.Name, state.MonitorId, tags, observedStatus, expectedStatus),
 						Status: extutil.Ptr(action_kit_api.Failed),
 					})
@@ -383,7 +383,7 @@ func monitorStatusCheckStatus(ctx context.Context, state *MonitorStatusCheckStat
 					// Keep collecting events and remember the deviation to report it at the end of the
 					// step (past tense - the status may have recovered by the time this is reported).
 					state.DeviationSeen = true
-					state.DeviationTitle = fmt.Sprintf("Monitor '%s' (id %d, tags: %s) had status '%s' whereas '%s' is expected.",
+					state.DeviationTitle = fmt.Sprintf("Monitor '%s' (ID %d, tags: %s) had status '%s' whereas '%s' is expected",
 						*monitor.Name, state.MonitorId, tags, observedStatus, expectedStatus)
 				}
 			}
@@ -403,7 +403,7 @@ func monitorStatusCheckStatus(ctx context.Context, state *MonitorStatusCheckStat
 					tags = "<none>"
 				}
 				checkError = new(action_kit_api.ActionKitError{
-					Title: fmt.Sprintf("Monitor '%s' (id %d, tags: %s) didn't have status '%s' at least once.",
+					Title: fmt.Sprintf("Monitor '%s' (ID %d, tags: %s) didn't have status '%s' at least once",
 						*monitor.Name,
 						state.MonitorId,
 						tags,
