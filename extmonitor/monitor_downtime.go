@@ -132,10 +132,10 @@ func MonitorDowntimeStart(ctx context.Context, state *MonitorDowntimeState, api 
 
 	message := "Created by ![Steadybit](https://downloads.steadybit.com/logo-extension-datadog.jpg)"
 	if state.ExperimentUri != nil {
-		message = message + fmt.Sprintf("\n\n[Open Experiment](%s)", *state.ExperimentUri)
+		message = message + fmt.Sprintf("\n\n[Open experiment](%s)", *state.ExperimentUri)
 	}
 	if state.ExecutionUri != nil {
-		message = message + fmt.Sprintf("\n\n[Open Execution](%s)", *state.ExecutionUri)
+		message = message + fmt.Sprintf("\n\n[Open execution](%s)", *state.ExecutionUri)
 	}
 
 	downtimeRequest := datadogV2.DowntimeCreateRequest{
