@@ -30,7 +30,7 @@ extensions:
 
 When installed as linux package this configuration is in`/etc/steadybit/extension-datadog`.
 
-## Datadog Permissions
+## Datadog permissions
 
 The extension requires the following application key scopes:
 - `monitors_downtime`
@@ -83,7 +83,7 @@ helm upgrade steadybit-extension-datadog \
   steadybit-extension-datadog/steadybit-extension-datadog
 ```
 
-### Linux Package
+### Linux package
 
 Please use
 our [agent-linux.sh script](https://docs.steadybit.com/install-and-configure/install-agent/install-on-linux-hosts)
@@ -108,7 +108,7 @@ This can be set via helm using the extraEnv variable
 --set "extraEnv[0].value=https:\\user:pwd@CompanyProxy.com:8888"
 ```
 
-## Version and Revision
+## Version and revision
 
 The version and revision of the extension:
 - are printed during the startup of the extension

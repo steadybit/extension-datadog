@@ -47,8 +47,8 @@ func (m *MonitorDowntimeAction) NewEmptyState() MonitorDowntimeState {
 func (m *MonitorDowntimeAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.downtime", monitorTargetId),
-		Label:       "Create Downtime",
-		Description: "Start a Monitor Downtime for a given duration.",
+		Label:       "Create downtime",
+		Description: "Start a monitor downtime for a given duration.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(monitorIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
@@ -56,7 +56,7 @@ func (m *MonitorDowntimeAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "monitor name",
+					Label: "Monitor name",
 					Query: "datadog.monitor.name=\"\"",
 				},
 			}),
@@ -77,8 +77,8 @@ func (m *MonitorDowntimeAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "notify",
-				Label:        "Notify after Downtime if unhealthy",
-				Description:  new("Should datadog notify after the Downtime if the monitor is in an unhealthy state?"),
+				Label:        "Notify after downtime if unhealthy",
+				Description:  new("Should Datadog notify after the downtime if the monitor is in an unhealthy state?"),
 				Type:         action_kit_api.ActionParameterTypeBoolean,
 				DefaultValue: new("true"),
 				Order:        new(2),
@@ -92,12 +92,12 @@ func (m *MonitorDowntimeAction) Describe() action_kit_api.ActionDescription {
 func (m *MonitorDowntimeAction) Prepare(_ context.Context, state *MonitorDowntimeState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	monitorId := request.Target.Attributes["datadog.monitor.id"]
 	if len(monitorId) == 0 {
-		return nil, extension_kit.ToError("Target is missing the 'datadog.monitor.id' tag.", nil)
+		return nil, extension_kit.ToError("Target is missing the 'datadog.monitor.id' tag", nil)
 	}
 
 	parsedMonitorId, err := strconv.ParseInt(monitorId[0], 10, 64)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to parse monitor ID '%s' as int64.", monitorId[0]), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to parse monitor ID '%s' as int64", monitorId[0]), nil)
 	}
 
 	duration := request.Config["duration"].(float64)
@@ -132,10 +132,10 @@ func MonitorDowntimeStart(ctx context.Context, state *MonitorDowntimeState, api 
 
 	message := "Created by ![Steadybit](https://downloads.steadybit.com/logo-extension-datadog.jpg)"
 	if state.ExperimentUri != nil {
-		message = message + fmt.Sprintf("\n\n[Open Experiment](%s)", *state.ExperimentUri)
+		message = message + fmt.Sprintf("\n\n[Open experiment](%s)", *state.ExperimentUri)
 	}
 	if state.ExecutionUri != nil {
-		message = message + fmt.Sprintf("\n\n[Open Execution](%s)", *state.ExecutionUri)
+		message = message + fmt.Sprintf("\n\n[Open execution](%s)", *state.ExecutionUri)
 	}
 
 	downtimeRequest := datadogV2.DowntimeCreateRequest{
@@ -162,7 +162,7 @@ func MonitorDowntimeStart(ctx context.Context, state *MonitorDowntimeState, api 
 
 	downtime, resp, err := api.CreateDowntime(ctx, downtimeRequest)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to create Downtime for monitor %d. Full response: %v", state.MonitorId, resp), err)
+		return nil, extension_kit.ExtensionError{Title: fmt.Sprintf("Failed to create downtime for monitor %d", state.MonitorId), Detail: new(fmt.Sprintf("%v. Full response: %v", err, resp))}
 	}
 
 	state.DowntimeId = downtime.Data.Id
@@ -181,7 +181,7 @@ func MonitorDowntimeStop(ctx context.Context, state *MonitorDowntimeState, api M
 
 	resp, err := api.CancelDowntime(ctx, *state.DowntimeId)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to cancel Downtime (monitor %d, downtime %s). Full response: %v", state.MonitorId, *state.DowntimeId, resp), err)
+		return nil, extension_kit.ExtensionError{Title: fmt.Sprintf("Failed to cancel downtime (monitor %d, downtime %s)", state.MonitorId, *state.DowntimeId), Detail: new(fmt.Sprintf("%v. Full response: %v", err, resp))}
 	}
 
 	return &action_kit_api.StopResult{

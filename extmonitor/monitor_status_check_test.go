@@ -169,7 +169,7 @@ func TestPrepareReportsMonitorIdProblems(t *testing.T) {
 
 	// Then
 	require.Nil(t, result)
-	require.Equal(t, "Failed to parse monitor ID 'NOT AN INT' as int64.", err.Error())
+	require.Equal(t, "Failed to parse monitor ID 'NOT AN INT' as int64", err.Error())
 }
 
 func TestPrepareFailsWithMultiAlertFilterAndNoMultiAlertMonitor(t *testing.T) {
@@ -196,7 +196,7 @@ func TestPrepareFailsWithMultiAlertFilterAndNoMultiAlertMonitor(t *testing.T) {
 
 	// Then
 	require.Nil(t, result)
-	require.Equal(t, "Multi Alert Filter can only be used for monitors having a multi alert.", err.Error())
+	require.Equal(t, "Multi alert filter can only be used for monitors having a multi alert", err.Error())
 }
 
 func TestStatusReportsIssuesOnMissingMonitor(t *testing.T) {
@@ -318,7 +318,7 @@ func TestAllTheTimeExpectationMismatch(t *testing.T) {
 	require.Nil(t, err)
 	require.Nil(t, result.State)
 	require.False(t, result.Completed)
-	require.Equal(t, "Monitor 'gateway pods ready' (id 1234, tags: <none>) has status 'Warn' whereas 'OK' is expected.", result.Error.Title)
+	require.Equal(t, "Monitor 'gateway pods ready' (ID 1234, tags: <none>) has status 'Warn' whereas 'OK' is expected", result.Error.Title)
 	require.Contains(t, *result.Error.Status, action_kit_api.Failed)
 	metric := (*result.Metrics)[0]
 	require.Equal(t, "datadog_monitor_status", *metric.Name)
@@ -367,7 +367,7 @@ func TestAllTheTimeExpectationMismatchWithMultiAlertFilter(t *testing.T) {
 	require.Nil(t, err)
 	require.Nil(t, result.State)
 	require.False(t, result.Completed)
-	require.Equal(t, "Monitor 'gateway pods ready' (id 1234, tags: <none>) has status 'Warn' whereas 'OK' is expected.", result.Error.Title)
+	require.Equal(t, "Monitor 'gateway pods ready' (ID 1234, tags: <none>) has status 'Warn' whereas 'OK' is expected", result.Error.Title)
 	require.Contains(t, *result.Error.Status, action_kit_api.Failed)
 	metric := (*result.Metrics)[0]
 	require.Equal(t, "datadog_monitor_status", *metric.Name)
@@ -428,7 +428,7 @@ func TestAllTheTimeFailAtEnd(t *testing.T) {
 	require.Nil(t, err)
 	require.True(t, result.Completed)
 	require.NotNil(t, result.Error)
-	require.Equal(t, "Monitor 'gateway pods ready' (id 1234, tags: <none>) had status 'Warn' whereas 'OK' is expected.", result.Error.Title)
+	require.Equal(t, "Monitor 'gateway pods ready' (ID 1234, tags: <none>) had status 'Warn' whereas 'OK' is expected", result.Error.Title)
 	require.Contains(t, *result.Error.Status, action_kit_api.Failed)
 }
 
@@ -486,7 +486,7 @@ func TestAtLeastOnceFailsOnUnknownStatus(t *testing.T) {
 	require.True(t, result.Completed)
 	require.False(t, state.StatusCheckSuccess)
 	require.NotNil(t, result.Error)
-	require.Equal(t, "Monitor 'gateway pods ready' (id 1234, tags: <none>) didn't have status '[OK]' at least once.", result.Error.Title)
+	require.Equal(t, "Monitor 'gateway pods ready' (ID 1234, tags: <none>) didn't have status '[OK]' at least once", result.Error.Title)
 	require.Contains(t, *result.Error.Status, action_kit_api.Failed)
 }
 
@@ -514,7 +514,7 @@ func TestAllTheTimeFailsOnUnknownStatus(t *testing.T) {
 	// Then - an unknown status deviates from the expected status
 	require.Nil(t, err)
 	require.NotNil(t, result.Error)
-	require.Equal(t, "Monitor 'gateway pods ready' (id 1234, tags: <none>) has status 'Unknown' whereas 'OK' is expected.", result.Error.Title)
+	require.Equal(t, "Monitor 'gateway pods ready' (ID 1234, tags: <none>) has status 'Unknown' whereas 'OK' is expected", result.Error.Title)
 	require.Contains(t, *result.Error.Status, action_kit_api.Failed)
 }
 
@@ -751,7 +751,7 @@ func TestAtLeastOnceExpectationMismatch(t *testing.T) {
 	require.Nil(t, err)
 	require.Nil(t, result.State)
 	require.True(t, result.Completed)
-	require.Equal(t, "Monitor 'gateway pods ready' (id 1234, tags: <none>) didn't have status '[OK]' at least once.", result.Error.Title)
+	require.Equal(t, "Monitor 'gateway pods ready' (ID 1234, tags: <none>) didn't have status '[OK]' at least once", result.Error.Title)
 	require.Contains(t, *result.Error.Status, action_kit_api.Failed)
 	metric := (*result.Metrics)[0]
 	require.Equal(t, "datadog_monitor_status", *metric.Name)
@@ -799,7 +799,7 @@ func TestAtLeastOnceExpectationMismatchWithMultiAlertFilter(t *testing.T) {
 	require.Nil(t, err)
 	require.Nil(t, result.State)
 	require.True(t, result.Completed)
-	require.Equal(t, "Monitor 'gateway pods ready' (id 1234, tags: <none>) didn't have status '[OK]' at least once.", result.Error.Title)
+	require.Equal(t, "Monitor 'gateway pods ready' (ID 1234, tags: <none>) didn't have status '[OK]' at least once", result.Error.Title)
 	require.Contains(t, *result.Error.Status, action_kit_api.Failed)
 	metric := (*result.Metrics)[0]
 	require.Equal(t, "datadog_monitor_status", *metric.Name)
