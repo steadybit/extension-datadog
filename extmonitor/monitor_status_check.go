@@ -58,13 +58,13 @@ func (m *MonitorStatusCheckAction) NewEmptyState() MonitorStatusCheckState {
 	return MonitorStatusCheckState{}
 }
 
-const groupMultiAlert = "Multi Alert"
+const groupMultiAlert = "Multi alert"
 
 func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.status_check", monitorTargetId),
-		Label:       "Monitor Status",
-		Description: "collects information about the monitor status and optionally verifies that the monitor has an expected status.",
+		Label:       "Monitor status",
+		Description: "Collects information about the monitor status and optionally verifies that the monitor has an expected status.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(monitorIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
@@ -72,7 +72,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "monitor name",
+					Label: "Monitor name",
 					Query: "datadog.monitor.name=\"\"",
 				},
 			}),
@@ -96,12 +96,12 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:        "expectedStatus",
-				Label:       "Expected Status",
+				Label:       "Expected status",
 				Description: new(""),
 				Type:        action_kit_api.ActionParameterTypeString,
 				Options: new([]action_kit_api.ParameterOption{
 					action_kit_api.ExplicitParameterOption{
-						Label: "Ok",
+						Label: "OK",
 						Value: string(datadogV1.MONITOROVERALLSTATES_OK),
 					},
 					action_kit_api.ExplicitParameterOption{
@@ -113,7 +113,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 						Value: string(datadogV1.MONITOROVERALLSTATES_WARN),
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "No Data",
+						Label: "No data",
 						Value: string(datadogV1.MONITOROVERALLSTATES_NO_DATA),
 					},
 					action_kit_api.ExplicitParameterOption{
@@ -136,12 +136,12 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:        "expectedStatusList",
-				Label:       "Expected Status List",
+				Label:       "Expected status list",
 				Description: new(""),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Options: new([]action_kit_api.ParameterOption{
 					action_kit_api.ExplicitParameterOption{
-						Label: "Ok",
+						Label: "OK",
 						Value: string(datadogV1.MONITOROVERALLSTATES_OK),
 					},
 					action_kit_api.ExplicitParameterOption{
@@ -153,7 +153,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 						Value: string(datadogV1.MONITOROVERALLSTATES_WARN),
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "No Data",
+						Label: "No data",
 						Value: string(datadogV1.MONITOROVERALLSTATES_NO_DATA),
 					},
 					action_kit_api.ExplicitParameterOption{
@@ -174,7 +174,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "statusCheckMode",
-				Label:        "Status Check Mode",
+				Label:        "Status check mode",
 				Description:  new("How often should the status be expected?"),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(statusCheckModeAllTheTime),
@@ -193,7 +193,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:        "multiAlertFilter",
-				Label:       "Multi Alert Filter",
+				Label:       "Multi alert filter",
 				Description: new("Filter to only consider alerts for specific groups of a multi alert."),
 				Type:        action_kit_api.ActionParameterTypeKeyValue,
 				Required:    new(false),

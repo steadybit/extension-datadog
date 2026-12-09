@@ -47,8 +47,8 @@ func (m *MonitorDowntimeAction) NewEmptyState() MonitorDowntimeState {
 func (m *MonitorDowntimeAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.downtime", monitorTargetId),
-		Label:       "Create Downtime",
-		Description: "Start a Monitor Downtime for a given duration.",
+		Label:       "Create downtime",
+		Description: "Start a monitor downtime for a given duration.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(monitorIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
@@ -56,7 +56,7 @@ func (m *MonitorDowntimeAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "monitor name",
+					Label: "Monitor name",
 					Query: "datadog.monitor.name=\"\"",
 				},
 			}),
@@ -77,8 +77,8 @@ func (m *MonitorDowntimeAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "notify",
-				Label:        "Notify after Downtime if unhealthy",
-				Description:  new("Should datadog notify after the Downtime if the monitor is in an unhealthy state?"),
+				Label:        "Notify after downtime if unhealthy",
+				Description:  new("Should Datadog notify after the downtime if the monitor is in an unhealthy state?"),
 				Type:         action_kit_api.ActionParameterTypeBoolean,
 				DefaultValue: new("true"),
 				Order:        new(2),
