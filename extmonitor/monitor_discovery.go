@@ -58,7 +58,7 @@ func (d *monitorDiscovery) DescribeTarget() discovery_kit_api.TargetDescription 
 	return discovery_kit_api.TargetDescription{
 		Id:       monitorTargetId,
 		Label:    discovery_kit_api.PluralLabel{One: "Datadog monitor", Other: "Datadog monitors"},
-		Category: new("monitoring"),
+		Category: new("Monitoring"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(monitorIcon),
 		Table: discovery_kit_api.Table{
