@@ -130,7 +130,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 					},
 				}),
 				Deprecated:         new(true),
-				DeprecationMessage: new("Use 'Expected Status List' instead."),
+				DeprecationMessage: new("Use \"Expected status list\" instead."),
 				Required:           new(false),
 				Order:              new(2),
 			},
@@ -204,7 +204,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "failEarly",
 				Label:        "Fail early",
-				Description:  new("If enabled, the check fails as soon as a deviating status is observed. If disabled, the check keeps collecting events for the whole duration and only fails at the end of the step. Only affects the 'All the time' mode; 'At least once' can only be evaluated at the end of the step."),
+				Description:  new("If enabled, the check fails as soon as a deviating status is observed. If disabled, the check keeps collecting events for the whole duration and only fails at the end of the step. Only affects the \"All the time\" mode; \"At least once\" can only be evaluated at the end of the step."),
 				Type:         action_kit_api.ActionParameterTypeBoolean,
 				DefaultValue: new("true"),
 				Required:     new(false),
@@ -246,7 +246,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 func (m *MonitorStatusCheckAction) Prepare(_ context.Context, state *MonitorStatusCheckState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	monitorId := request.Target.Attributes["datadog.monitor.id"]
 	if len(monitorId) == 0 {
-		return nil, extension_kit.ToError("Target is missing the 'datadog.monitor.id' tag", nil)
+		return nil, extension_kit.ToError("Target is missing the \"datadog.monitor.id\" tag", nil)
 	}
 
 	duration := request.Config["duration"].(float64)
@@ -283,7 +283,7 @@ func (m *MonitorStatusCheckAction) Prepare(_ context.Context, state *MonitorStat
 
 	parsedMonitorId, err := strconv.ParseInt(monitorId[0], 10, 64)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to parse monitor ID '%s' as int64", monitorId[0]), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to parse monitor ID \"%s\" as int64", monitorId[0]), nil)
 	}
 
 	state.MonitorId = parsedMonitorId
@@ -375,7 +375,7 @@ func monitorStatusCheckStatus(ctx context.Context, state *MonitorStatusCheckStat
 				if state.FailEarly {
 					// Fail as soon as a deviating status is observed (present tense - it is deviating now).
 					checkError = new(action_kit_api.ActionKitError{
-						Title: fmt.Sprintf("Monitor '%s' (ID %d, tags: %s) has status '%s' whereas '%s' is expected",
+						Title: fmt.Sprintf("Monitor \"%s\" (ID %d, tags: %s) has status \"%s\" whereas \"%s\" is expected",
 							*monitor.Name, state.MonitorId, tags, observedStatus, expectedStatus),
 						Status: extutil.Ptr(action_kit_api.Failed),
 					})
@@ -383,7 +383,7 @@ func monitorStatusCheckStatus(ctx context.Context, state *MonitorStatusCheckStat
 					// Keep collecting events and remember the deviation to report it at the end of the
 					// step (past tense - the status may have recovered by the time this is reported).
 					state.DeviationSeen = true
-					state.DeviationTitle = fmt.Sprintf("Monitor '%s' (ID %d, tags: %s) had status '%s' whereas '%s' is expected",
+					state.DeviationTitle = fmt.Sprintf("Monitor \"%s\" (ID %d, tags: %s) had status \"%s\" whereas \"%s\" is expected",
 						*monitor.Name, state.MonitorId, tags, observedStatus, expectedStatus)
 				}
 			}
@@ -403,7 +403,7 @@ func monitorStatusCheckStatus(ctx context.Context, state *MonitorStatusCheckStat
 					tags = "<none>"
 				}
 				checkError = new(action_kit_api.ActionKitError{
-					Title: fmt.Sprintf("Monitor '%s' (ID %d, tags: %s) didn't have status '%s' at least once",
+					Title: fmt.Sprintf("Monitor \"%s\" (ID %d, tags: %s) didn't have status \"%s\" at least once",
 						*monitor.Name,
 						state.MonitorId,
 						tags,

@@ -90,7 +90,7 @@ func onExperimentStarted(event event_kit_api.EventRequestBody) (*datadogV1.Event
 	tags := getEventBaseTags(event)
 	tags = append(tags, getExecutionTags(event)...)
 	return &datadogV1.EventCreateRequest{
-		Title: fmt.Sprintf("Experiment '%s' started", event.ExperimentExecution.ExperimentKey),
+		Title: fmt.Sprintf("Experiment \"%s\" started", event.ExperimentExecution.ExperimentKey),
 		Text: fmt.Sprintf("%%%%%% \nExperiment `%s` - `%s` (execution `%.0f`) started.\n %%%%%%",
 			event.ExperimentExecution.ExperimentKey,
 			event.ExperimentExecution.Name,
@@ -121,7 +121,7 @@ func onExperimentCompleted(event event_kit_api.EventRequestBody) (*datadogV1.Eve
 	tags := getEventBaseTags(event)
 	tags = append(tags, getExecutionTags(event)...)
 	return &datadogV1.EventCreateRequest{
-		Title: fmt.Sprintf("Experiment '%s' ended", event.ExperimentExecution.ExperimentKey),
+		Title: fmt.Sprintf("Experiment \"%s\" ended", event.ExperimentExecution.ExperimentKey),
 		Text: fmt.Sprintf("%%%%%% \nExperiment `%s` - `%s` (execution `%.0f`) ended with state `%s` after %.2f seconds.\n %%%%%%",
 			event.ExperimentExecution.ExperimentKey,
 			event.ExperimentExecution.Name,
@@ -162,7 +162,7 @@ func onExperimentTargetStarted(event event_kit_api.EventRequestBody) (*datadogV1
 		tags = append(tags, getTargetTags(*event.ExperimentStepTargetExecution)...)
 
 		return &datadogV1.EventCreateRequest{
-			Title: fmt.Sprintf("Experiment '%s' - attack started", event.ExperimentStepTargetExecution.ExperimentKey),
+			Title: fmt.Sprintf("Experiment \"%s\" - attack started", event.ExperimentStepTargetExecution.ExperimentKey),
 			Text: fmt.Sprintf("%%%%%% \nExperiment `%s` (execution `%.0f`) - attack `%s` started.\n\nTarget:%s\n %%%%%%",
 				event.ExperimentStepTargetExecution.ExperimentKey,
 				event.ExperimentStepTargetExecution.ExecutionId,
@@ -195,7 +195,7 @@ func onExperimentTargetCompleted(event event_kit_api.EventRequestBody) (*datadog
 		duration := event.ExperimentStepTargetExecution.EndedTime.Sub(*event.ExperimentStepTargetExecution.StartedTime)
 
 		return &datadogV1.EventCreateRequest{
-			Title: fmt.Sprintf("Experiment '%s' - attack ended", event.ExperimentStepTargetExecution.ExperimentKey),
+			Title: fmt.Sprintf("Experiment \"%s\" - attack ended", event.ExperimentStepTargetExecution.ExperimentKey),
 			Text: fmt.Sprintf("%%%%%% \nExperiment `%s` (execution `%.0f`) - attack `%s` ended with state `%s` after %.2f seconds.\n\nTarget:%s\n %%%%%%",
 				event.ExperimentStepTargetExecution.ExperimentKey,
 				event.ExperimentStepTargetExecution.ExecutionId,
