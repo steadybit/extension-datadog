@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: wording of the monitor status check description
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
 ## v1.9.2

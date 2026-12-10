@@ -64,7 +64,7 @@ func (m *MonitorStatusCheckAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.status_check", monitorTargetId),
 		Label:       "Monitor status",
-		Description: "Collects information about the monitor status and optionally verifies that the monitor has an expected status.",
+		Description: "Collects the monitor status and optionally verifies that it matches the expected status.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(monitorIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
