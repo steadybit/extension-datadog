@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: the check mode parameter is called "Check mode", like in the other checks
 - fix: wording of the monitor status check description
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
