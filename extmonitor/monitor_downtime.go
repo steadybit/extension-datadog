@@ -130,7 +130,7 @@ func MonitorDowntimeStart(ctx context.Context, state *MonitorDowntimeState, api 
 		notifyEndType = []datadogV2.DowntimeNotifyEndStateActions{datadogV2.DOWNTIMENOTIFYENDSTATEACTIONS_CANCELED, datadogV2.DOWNTIMENOTIFYENDSTATEACTIONS_EXPIRED}
 	}
 
-	message := "Created by ![Steadybit](https://downloads.steadybit.com/logo-extension-datadog.jpg)"
+	message := "Created by ![Steadybit](https://hub.steadybit.com/logos/steadybit-logo-small.jpg)"
 	if state.ExperimentUri != nil {
 		message = message + fmt.Sprintf("\n\n[Open experiment](%s)", *state.ExperimentUri)
 	}
