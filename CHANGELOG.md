@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.9.5
+
+### Dependency updates
+
+- github.com/DataDog/datadog-api-client-go/v2 v2.68.0 → v2.69.0
+- github.com/cenkalti/backoff/v5 v5.0.3 (removed)
+- github.com/klauspost/compress v1.20.5 → v1.21.0
+- github.com/steadybit/action-kit/go/action_kit_test v1.4.18 → v1.4.19
+- github.com/steadybit/extension-kit v1.13.4 → v1.13.6
+- go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 → v0.73.0
+- go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.47.0 → v1.48.0
+- go.opentelemetry.io/proto/otlp v1.11.1 → v1.12.0
+- golang.org/x/sys v0.50.0 → v0.51.0
+- google.golang.org/genproto/* v0.0.0-20261202194610-22e8acf14972 → v0.0.0-20261208174415-ec42e8b014cb (2 modules)
+
 ## v1.9.4
 
 ### Dependency updates
