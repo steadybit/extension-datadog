@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- feat(chart): optional NetworkPolicy that only admits the Steadybit agent to the extension port (`networkPolicy.create` or `global.networkPolicy.create`, off by default)
+
 ## v1.9.5
 
 ### Dependency updates
